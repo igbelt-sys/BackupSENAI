@@ -1,0 +1,21 @@
+{
+  "name": "api-tasks",
+  "version": "1.0.0",
+  "description": "API simples de tarefas com Node.js e Express",
+  "main": "tasks.js",
+  "scripts": {
+    "start": "node tasks.js"
+  },
+  "keywords": [
+    "node",
+    "express",
+    "api",
+    "tasks"
+  ],
+  "author": "igor beltramo",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

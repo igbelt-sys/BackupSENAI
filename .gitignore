@@ -1,0 +1,67 @@
+# Snapshot de backup: ignora metadados Git, caches, artefatos de build e segredos locais.
+
+# Git aninhado
+**/.git/
+
+# Node.js
+**/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Flutter / Dart / Android
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.packages
+**/.pub-cache/
+**/.gradle/
+**/build/
+
+# Java / Maven / Gradle
+**/target/
+**/out/
+**/*.class
+**/*.jar
+**/*.war
+
+# Python
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.venv/
+**/venv/
+
+# .NET
+**/bin/
+**/obj/
+
+# Front-end build e caches
+**/dist/
+**/coverage/
+**/.next/
+**/.nuxt/
+**/.parcel-cache/
+**/.turbo/
+
+# IDE / sistema
+**/.idea/
+**/.vscode/
+**/.vs/
+**/.DS_Store
+**/Thumbs.db
+
+# Segredos e arquivos locais
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.jks
+**/*.keystore
+
+# Binarios mobile gerados
+**/*.apk
+**/*.aab
+**/*.ipa

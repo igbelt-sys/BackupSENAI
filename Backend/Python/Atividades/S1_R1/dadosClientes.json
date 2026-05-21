@@ -1,0 +1,16 @@
+{
+  "clientes": [
+    {
+      "id": 1,
+      "nome": "João Silva",
+      "email": "joao.silva@gmail.com",
+      "telefone": "11999999999",
+      "cpf": "123.456.789-00",
+      "ativo": true,
+      "cidade": "São Paulo",
+      "estado": "SP",
+      "cep": "01000-000",
+      "idade": 28
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "pedidos": [
+    {
+      "id_pedido": 1001,
+      "data_pedido": "2026-04-14",
+      "status": "enviado",
+      "pago": false,
+      "parcelas": 3,
+      "codigo_rastreamento": "BR123456789",
+      "cliente_id": 1,
+      
+      "itens": [
+        {
+          "id_produto": 1,
+          "nome": "Mouse Gamer",
+          "quantidade": 2,
+          "preco": 99.95
+        }
+      ]
+    }
+  ]
+}

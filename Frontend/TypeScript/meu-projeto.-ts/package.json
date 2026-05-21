@@ -1,0 +1,23 @@
+{
+  "name": "meu-projeto-ts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Exercicios e exemplos em TypeScript",
+  "main": "dist/src/index.js",
+  "scripts": {
+    "dev": "ts-node src/index.ts",
+    "build": "tsc",
+    "start": "node dist/src/index.js",
+    "exercicio1": "ts-node atividades/exercicio1.ts",
+    "exercicio2": "ts-node atividades/exercicio2.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@types/node": "^25.9.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^6.0.3"
+  }
+}
