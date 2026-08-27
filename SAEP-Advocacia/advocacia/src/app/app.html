@@ -1,0 +1,469 @@
+@if (toast.visible) {
+  <div class="toast" [class.toast-error]="toast.kind === 'error'" role="status">
+    <span class="toast-dot"></span>{{ toast.message }}
+  </div>
+}
+
+@if (!loggedIn) {
+  <main class="login-page">
+    <section class="login-brand">
+      <div class="login-brand-top">
+        <img
+          src="/logo.jpg"
+          alt="Beltramo Advocacia e Consultoria"
+          width="720"
+          height="477"
+          fetchpriority="high"
+          decoding="async"
+        />
+        <span>ACESSO / 01</span>
+      </div>
+      <div class="login-message">
+        <p class="eyebrow">Sistema administrativo</p>
+        <h1>Gestão de clientes e agendamentos jurídicos.</h1>
+        <p class="login-summary">
+          Cadastre clientes, organize atendimentos por área e consultor e impeça conflitos de data e
+          horário.
+        </p>
+        <ul class="login-features" aria-label="Funcionalidades do sistema">
+          <li><span>01</span> Cadastro de clientes</li>
+          <li><span>02</span> Agenda por consultor</li>
+          <li><span>03</span> Bloqueio de conflitos</li>
+        </ul>
+      </div>
+      <p class="brand-footer">BELTRAMO · ADVOCACIA E CONSULTORIA</p>
+    </section>
+
+    <section class="login-panel">
+      <form #loginForm="ngForm" (ngSubmit)="login(loginForm)" novalidate>
+        <p class="eyebrow">Acesso administrativo</p>
+        <h2>Entrar no sistema<span>.</span></h2>
+        <p class="form-intro">
+          Informe as credenciais do administrador para acessar clientes e agenda.
+        </p>
+
+        <label for="login-email">E-mail</label>
+        <input
+          id="login-email"
+          type="email"
+          name="email"
+          [(ngModel)]="loginData.email"
+          #loginEmail="ngModel"
+          placeholder="seu@email.com"
+          autocomplete="username"
+          required
+          email
+        />
+        @if (loginEmail.invalid && loginEmail.touched) {
+          <small class="field-error">Informe um e-mail válido.</small>
+        }
+
+        <label for="login-password">Senha</label>
+        <input
+          id="login-password"
+          type="password"
+          name="senha"
+          [(ngModel)]="loginData.senha"
+          #loginSenha="ngModel"
+          placeholder="Sua senha"
+          autocomplete="current-password"
+          required
+        />
+        @if (loginSenha.invalid && loginSenha.touched) {
+          <small class="field-error">Informe a senha.</small>
+        }
+
+        @if (loginError) {
+          <div class="alert" role="alert">{{ loginError }}</div>
+        }
+
+        <button class="primary-button" type="submit" [disabled]="loading">
+          <span>{{ loading ? 'Entrando...' : 'Entrar no sistema' }}</span>
+          <span aria-hidden="true">↗</span>
+        </button>
+        <p class="demo-access">Acesso inicial: admin&#64;beltramo.com.br · admin123</p>
+      </form>
+    </section>
+  </main>
+} @else {
+  <main class="app-shell">
+    <aside class="sidebar">
+      <header class="sidebar-header">
+        <img
+          src="/logo.jpg"
+          alt="Beltramo Advocacia e Consultoria"
+          width="720"
+          height="477"
+          decoding="async"
+        />
+        <span>SISTEMA / 17</span>
+      </header>
+
+      <div class="user-card">
+        <span class="avatar">{{ initials(userName) }}</span>
+        <div>
+          <small>Usuário conectado</small>
+          <strong>{{ userName }}</strong>
+        </div>
+      </div>
+
+      <nav aria-label="Navegação principal">
+        <button type="button" [class.active]="view === 'agenda'" (click)="changeView('agenda')">
+          <span>01</span> Agendamentos
+        </button>
+        <button type="button" [class.active]="view === 'clientes'" (click)="changeView('clientes')">
+          <span>02</span> Clientes
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <p><span class="status-dot"></span> Sistema disponível</p>
+        <button type="button" class="logout-button" (click)="logout()">
+          Sair da conta <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      @if (pageError) {
+        <div class="page-alert" role="alert">
+          <span>{{ pageError }}</span>
+          <button type="button" (click)="loadAll()">Tentar novamente</button>
+        </div>
+      }
+
+      @if (view === 'agenda') {
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Beltramo · Gestão interna</p>
+            <h1>Agenda<span>.</span></h1>
+          </div>
+          <p class="integrity"><span class="status-dot"></span> Conflitos verificados</p>
+        </header>
+
+        <div class="content-grid">
+          <section class="form-column">
+            <p class="section-number">NOVO COMPROMISSO / 01</p>
+            <h2>{{ agendamentoForm.id ? 'Editar horário.' : 'Reserve um horário.' }}</h2>
+            <p class="form-intro">A disponibilidade do consultor é conferida antes da inclusão.</p>
+
+            <form #agendaForm="ngForm" (ngSubmit)="salvarAgendamento(agendaForm)" novalidate>
+              <label for="agenda-cliente">Cliente *</label>
+              <select
+                id="agenda-cliente"
+                name="clienteId"
+                [(ngModel)]="agendamentoForm.clienteId"
+                #agendaCliente="ngModel"
+                required
+              >
+                <option [ngValue]="undefined" disabled>Selecione o cliente</option>
+                @for (cliente of clientes; track cliente.id) {
+                  <option [ngValue]="cliente.id">{{ cliente.nome }}</option>
+                }
+              </select>
+              @if (agendaCliente.invalid && agendaCliente.touched) {
+                <small class="field-error">Selecione um cliente.</small>
+              }
+
+              <label for="agenda-area">Área de atendimento *</label>
+              <select
+                id="agenda-area"
+                name="area"
+                [(ngModel)]="agendamentoForm.area"
+                #agendaArea="ngModel"
+                (ngModelChange)="areaChanged()"
+                required
+              >
+                <option value="" disabled>Selecione a área</option>
+                @for (area of areas; track area) {
+                  <option [value]="area">{{ area }}</option>
+                }
+              </select>
+              @if (agendaArea.invalid && agendaArea.touched) {
+                <small class="field-error">Selecione a área.</small>
+              }
+
+              <label for="agenda-consultor">Especialista / Consultor *</label>
+              <select
+                id="agenda-consultor"
+                name="consultorId"
+                [(ngModel)]="agendamentoForm.consultorId"
+                #agendaConsultor="ngModel"
+                [disabled]="!agendamentoForm.area"
+                required
+              >
+                <option [ngValue]="undefined" disabled>Selecione o profissional</option>
+                @for (consultor of consultoresFiltrados; track consultor.id) {
+                  <option [ngValue]="consultor.id">{{ consultor.nome }}</option>
+                }
+              </select>
+              @if (agendaConsultor.invalid && agendaConsultor.touched) {
+                <small class="field-error">Selecione um consultor.</small>
+              }
+
+              <div class="split-fields">
+                <div>
+                  <label for="agenda-data">Data *</label>
+                  <input
+                    id="agenda-data"
+                    type="date"
+                    name="data"
+                    [(ngModel)]="agendamentoForm.data"
+                    #agendaData="ngModel"
+                    required
+                  />
+                  @if (agendaData.invalid && agendaData.touched) {
+                    <small class="field-error">Informe a data.</small>
+                  }
+                </div>
+                <div>
+                  <label for="agenda-hora">Horário *</label>
+                  <input
+                    id="agenda-hora"
+                    type="time"
+                    name="hora"
+                    [(ngModel)]="agendamentoForm.hora"
+                    #agendaHora="ngModel"
+                    required
+                  />
+                  @if (agendaHora.invalid && agendaHora.touched) {
+                    <small class="field-error">Informe o horário.</small>
+                  }
+                </div>
+              </div>
+
+              <label for="agenda-observacoes">Observações</label>
+              <textarea
+                id="agenda-observacoes"
+                name="observacoes"
+                [(ngModel)]="agendamentoForm.observacoes"
+                rows="2"
+                maxlength="500"
+                placeholder="Assunto ou observação breve"
+              ></textarea>
+
+              <div class="form-actions">
+                @if (agendamentoForm.id) {
+                  <button type="button" class="text-button" (click)="cancelarAgendamento()">
+                    Cancelar
+                  </button>
+                }
+                <button class="primary-button" type="submit" [disabled]="loading">
+                  <span>{{
+                    agendamentoForm.id ? 'Salvar alterações' : 'Confirmar agendamento'
+                  }}</span>
+                  <span aria-hidden="true">↗</span>
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section class="list-column">
+            <div class="list-heading">
+              <div>
+                <p class="section-number">HISTÓRICO COMPLETO</p>
+                <p>Registros organizados por data e horário.</p>
+              </div>
+              <strong>{{ agendamentos.length.toString().padStart(2, '0') }} / REGISTROS</strong>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nº</th>
+                    <th>Cliente</th>
+                    <th>Área</th>
+                    <th>Responsável</th>
+                    <th>Data</th>
+                    <th>Hora</th>
+                    <th class="actions-cell">Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of agendamentosOrdenados; track item.id; let index = $index) {
+                    <tr>
+                      <td class="record-number">{{ (index + 1).toString().padStart(2, '0') }}</td>
+                      <td>
+                        <div class="client-cell">
+                          <span class="mini-avatar">{{ initials(item.clienteNome) }}</span>
+                          <strong>{{ item.clienteNome }}</strong>
+                        </div>
+                      </td>
+                      <td>
+                        <span class="area-tag">{{ item.especialidade }}</span>
+                      </td>
+                      <td>{{ item.consultorNome }}</td>
+                      <td class="mono">{{ formatDate(item.data) }}</td>
+                      <td class="time-cell">{{ item.hora.slice(0, 5) }}</td>
+                      <td class="actions-cell">
+                        <button type="button" title="Editar" (click)="editarAgendamento(item)">
+                          Editar
+                        </button>
+                        <button
+                          type="button"
+                          class="danger-link"
+                          title="Excluir"
+                          (click)="excluirAgendamento(item)"
+                        >
+                          Excluir
+                        </button>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="7" class="empty-state">Nenhum agendamento cadastrado.</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      } @else {
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Beltramo · Relacionamento</p>
+            <h1>Clientes<span>.</span></h1>
+          </div>
+          <p class="integrity">{{ clientes.length }} cadastrados</p>
+        </header>
+
+        <div class="content-grid">
+          <section class="form-column">
+            <p class="section-number">CADASTRO / 02</p>
+            <h2>{{ clienteForm.id ? 'Editar cliente.' : 'Novo cliente.' }}</h2>
+            <p class="form-intro">Mantenha os dados de contato e identificação atualizados.</p>
+
+            <form #clienteNgForm="ngForm" (ngSubmit)="salvarCliente(clienteNgForm)" novalidate>
+              <label for="cliente-nome">Nome completo *</label>
+              <input
+                id="cliente-nome"
+                name="nome"
+                [(ngModel)]="clienteForm.nome"
+                #clienteNome="ngModel"
+                required
+                minlength="3"
+                placeholder="Nome do cliente"
+              />
+              @if (clienteNome.invalid && clienteNome.touched) {
+                <small class="field-error">Informe ao menos 3 caracteres.</small>
+              }
+
+              <label for="cliente-documento">CPF / CNPJ *</label>
+              <input
+                id="cliente-documento"
+                name="documento"
+                [(ngModel)]="clienteForm.documento"
+                #clienteDocumento="ngModel"
+                required
+                placeholder="000.000.000-00"
+              />
+              @if (clienteDocumento.invalid && clienteDocumento.touched) {
+                <small class="field-error">Informe o documento.</small>
+              }
+
+              <label for="cliente-email">E-mail</label>
+              <input
+                id="cliente-email"
+                type="email"
+                name="clienteEmail"
+                [(ngModel)]="clienteForm.email"
+                #clienteEmail="ngModel"
+                email
+                placeholder="cliente@email.com"
+              />
+              @if (clienteEmail.invalid && clienteEmail.touched) {
+                <small class="field-error">Informe um e-mail válido.</small>
+              }
+
+              <label for="cliente-telefone">Telefone</label>
+              <input
+                id="cliente-telefone"
+                name="telefone"
+                [(ngModel)]="clienteForm.telefone"
+                placeholder="(00) 00000-0000"
+              />
+
+              <div class="form-actions">
+                @if (clienteForm.id) {
+                  <button type="button" class="text-button" (click)="cancelarCliente()">
+                    Cancelar
+                  </button>
+                }
+                <button class="primary-button" type="submit" [disabled]="loading">
+                  <span>{{ clienteForm.id ? 'Salvar alterações' : 'Cadastrar cliente' }}</span>
+                  <span aria-hidden="true">↗</span>
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section class="list-column">
+            <div class="list-heading client-list-heading">
+              <div>
+                <p class="section-number">BASE DE CLIENTES</p>
+                <p>Busque pelo nome ou documento.</p>
+              </div>
+              <input
+                class="search-input"
+                type="search"
+                [(ngModel)]="buscaCliente"
+                placeholder="Buscar cliente..."
+                aria-label="Buscar cliente por nome ou documento"
+              />
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nº</th>
+                    <th>Cliente</th>
+                    <th>Documento</th>
+                    <th>Contato</th>
+                    <th class="actions-cell">Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (cliente of clientesFiltrados; track cliente.id; let index = $index) {
+                    <tr>
+                      <td class="record-number">{{ (index + 1).toString().padStart(2, '0') }}</td>
+                      <td>
+                        <div class="client-cell">
+                          <span class="mini-avatar">{{ initials(cliente.nome) }}</span>
+                          <strong>{{ cliente.nome }}</strong>
+                        </div>
+                      </td>
+                      <td class="mono">{{ cliente.documento }}</td>
+                      <td>
+                        <span class="contact-lines"
+                          >{{ cliente.email || '—' }}<small>{{ cliente.telefone }}</small></span
+                        >
+                      </td>
+                      <td class="actions-cell">
+                        <button type="button" (click)="editarCliente(cliente)">Editar</button>
+                        <button type="button" class="danger-link" (click)="excluirCliente(cliente)">
+                          Excluir
+                        </button>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="5" class="empty-state">Nenhum cliente encontrado.</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      }
+
+      <footer class="workspace-footer">
+        <span>BELTRAMO · ADVOCACIA E CONSULTORIA</span>
+        <span>AGENDA ÍNTEGRA ✓</span>
+      </footer>
+    </section>
+  </main>
+}
